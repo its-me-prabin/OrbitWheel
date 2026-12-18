@@ -1,5 +1,7 @@
 # Orbit Wheel
 
+![Orbit Wheel: the glass Create wheel with Background highlighted, next to the Background editor](docs/images/orbit-wheel.png)
+
 Orbit Wheel is an offline Windows tray app for converting and editing files. Start dragging a file, tap **Shift**, and release it on a wheel of actions such as Convert to WebP, Compress, Merge PDFs, or Copy path. The work runs on your PC, and the result is saved next to the original. The original file is never changed.
 
 ## Download
