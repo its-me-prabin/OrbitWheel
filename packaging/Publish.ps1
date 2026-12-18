@@ -38,6 +38,7 @@ Get-ChildItem $tools -Directory | Where-Object Name -notin $skip | ForEach-Objec
 & (Join-Path $PSScriptRoot 'New-EngineManifest.ps1') -ToolsDir (Join-Path $Out 'tools')
 
 Copy-Item (Join-Path $root 'licenses') (Join-Path $Out 'licenses') -Recurse -Force
+Copy-Item (Join-Path $root 'LICENSE') (Join-Path $Out 'LICENSE.txt') -Force
 Get-ChildItem $Out -Recurse -File | Where-Object Extension -in '.exe', '.dll' |
     Get-FileHash -Algorithm SHA256 |
     ForEach-Object { "$($_.Hash)  $($_.Path.Substring($Out.Length + 1))" } |

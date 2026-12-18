@@ -307,6 +307,7 @@ public sealed class SettingsWindow : Window
         var version = typeof(App).Assembly.GetName().Version?.ToString(3) ?? "0.1.0";
         p.Children.Add(Label($"Orbit Wheel {version}", heading: true));
         p.Children.Add(Label("Offline file conversion and desktop action wheel for Windows."));
+        p.Children.Add(Label("Released under the MIT License (LICENSE.txt)."));
         p.Children.Add(Label("Third-party engines (ImageMagick, FFmpeg, LibreOffice, Pandoc, QPDF) are separate programs with their own licenses. See licenses\\THIRD-PARTY-NOTICES.md."));
         return p;
     }

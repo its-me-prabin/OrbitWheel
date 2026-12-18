@@ -117,3 +117,7 @@ The build targets `net10.0-windows10.0.19041.0` (for Windows' PDF renderer), so 
 ## Uninstall
 
 Run `OrbitWheel.exe --unregister` to remove the context-menu, Send to and start-at-sign-in entries, then delete the folder. Settings are kept in `%APPDATA%\OrbitWheel`, and logs and stats in `%LOCALAPPDATA%\OrbitWheel`.
+
+## License
+
+Orbit Wheel is released under the [MIT License](LICENSE). The bundled engines (ImageMagick, FFmpeg, QPDF, Pandoc, LibreOffice) are separate programs under their own licenses; see [licenses/THIRD-PARTY-NOTICES.md](licenses/THIRD-PARTY-NOTICES.md).

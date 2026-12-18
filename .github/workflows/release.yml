@@ -59,6 +59,8 @@ jobs:
         with:
           name: Orbit Wheel ${{ github.ref_name }}
           body_path: packaging/RELEASE-NOTES.md
+          # Rebuilding a tag replaces its files instead of failing on existing names.
+          overwrite_files: true
           files: |
             artifacts/*.zip
             artifacts/SHA256SUMS.txt
