@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
+    <PackageReference Include="xunit" Version="2.*" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.*" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\OrbitWheel.Core\OrbitWheel.Core.csproj" />
+    <ProjectReference Include="..\..\src\OrbitWheel.Infrastructure\OrbitWheel.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\OrbitWheel.Engines\OrbitWheel.Engines.csproj" />
+  </ItemGroup>
+</Project>

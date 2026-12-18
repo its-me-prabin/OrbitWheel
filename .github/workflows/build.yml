@@ -1,0 +1,23 @@
+# Builds and runs the unit tests on every push and pull request.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build
+        run: dotnet build OrbitWheel.sln -c Release
+      - name: Unit tests
+        run: dotnet test tests/OrbitWheel.Tests.Unit -c Release --no-build

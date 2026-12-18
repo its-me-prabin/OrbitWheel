@@ -1,0 +1,50 @@
+# Publishes a downloadable release when a version tag (v1.2.3) is pushed:
+#   OrbitWheel-<version>-win-x64.zip       the app with ImageMagick, FFmpeg, QPDF and Pandoc
+#   OrbitWheel-<version>-win-x64-full.zip  the same plus LibreOffice (Office documents)
+# Engines are downloaded from their official sources during the build (packaging/Get-Engines.ps1).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Unit tests
+        run: dotnet test tests/OrbitWheel.Tests.Unit -c Release
+
+      - name: Download engines
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: ./packaging/Get-Engines.ps1
+
+      - name: Publish
+        shell: pwsh
+        run: |
+          $v = '${{ github.ref_name }}'.TrimStart('v')
+          ./packaging/Publish.ps1 -Version $v -Exclude libreoffice -Out artifacts/standard -Zip "artifacts/OrbitWheel-$v-win-x64.zip"
+          ./packaging/Publish.ps1 -Version $v -Out artifacts/full -Zip "artifacts/OrbitWheel-$v-win-x64-full.zip"
+          Get-FileHash artifacts/*.zip -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" } |
+            Set-Content -Encoding ASCII artifacts/SHA256SUMS.txt
+
+      - name: Create the release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Orbit Wheel ${{ github.ref_name }}
+          body_path: packaging/RELEASE-NOTES.md
+          files: |
+            artifacts/*.zip
+            artifacts/SHA256SUMS.txt

@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- Windows 10 2004 SDK projection: Windows.Data.Pdf renders PDF pages (PRD minimum is Windows 10 22H2). -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>OrbitWheel</AssemblyName>
+    <RootNamespace>OrbitWheel.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationIcon>Assets\OrbitWheel.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- WinForms is used only for the tray icon; avoid ambiguous type names. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+    <Using Include="System.IO" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OrbitWheel.Core\OrbitWheel.Core.csproj" />
+    <ProjectReference Include="..\OrbitWheel.Infrastructure\OrbitWheel.Infrastructure.csproj" />
+    <ProjectReference Include="..\OrbitWheel.Engines\OrbitWheel.Engines.csproj" />
+    <ProjectReference Include="..\OrbitWheel.Windows\OrbitWheel.Windows.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\tools\policy\policy.xml" Link="tools\policy\policy.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\docs\USER-GUIDE.md" Link="docs\USER-GUIDE.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

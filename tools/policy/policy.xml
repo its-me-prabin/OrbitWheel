@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Orbit Wheel ImageMagick security policy: deny remote and risky coders, cap resources.
+     Loaded through MAGICK_CONFIGURE_PATH for every job (PRD: Threat model). -->
+<policymap>
+  <policy domain="resource" name="memory" value="1GiB"/>
+  <policy domain="resource" name="map" value="2GiB"/>
+  <policy domain="resource" name="disk" value="4GiB"/>
+  <policy domain="resource" name="width" value="32KP"/>
+  <policy domain="resource" name="height" value="32KP"/>
+  <policy domain="resource" name="area" value="256MP"/>
+  <policy domain="resource" name="list-length" value="128"/>
+  <policy domain="resource" name="time" value="600"/>
+  <policy domain="delegate" rights="none" pattern="*"/>
+  <policy domain="coder" rights="none" pattern="{MSL,MVG,PS,PS2,PS3,EPS,EPI,EPSF,EPSI,PDF,XPS,SVG,MSVG,URL,HTTP,HTTPS,FTP,TEXT,LABEL,SHOW,WIN,X,EPHEMERAL,MAP,INFO}"/>
+  <policy domain="path" rights="none" pattern="@*"/>
+  <policy domain="module" rights="none" pattern="{PS,PDF,XPS,SVG,MSL,URL}"/>
+</policymap>
