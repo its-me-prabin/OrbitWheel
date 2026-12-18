@@ -16,8 +16,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 10.0.x
 
@@ -28,12 +28,26 @@ jobs:
         shell: pwsh
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: ./packaging/Get-Engines.ps1
+        run: |
+          try { ./packaging/Get-Engines.ps1 }
+          catch {
+            # Shown in the run's summary, so the cause is visible without opening the log.
+            $where = $_.InvocationInfo.PositionMessage -replace '\s+', ' '
+            Write-Host "::error title=Engine download failed::$($_.Exception.Message) | $where"
+            exit 1
+          }
+          # A leftover exit code from a tool must not fail the step; check the engines themselves.
+          $missing = 'imagemagick/magick.exe', 'ffmpeg/bin/ffmpeg.exe', 'qpdf/bin/qpdf.exe', 'pandoc/pandoc.exe', 'libreoffice/program/soffice.com' |
+            Where-Object { -not (Test-Path "tools/$_") }
+          if ($missing) { Write-Host "::error title=Engines missing::$($missing -join ', ')"; exit 1 }
+          exit 0
 
       - name: Publish
         shell: pwsh
         run: |
           $v = '${{ github.ref_name }}'.TrimStart('v')
+          $ErrorActionPreference = 'Stop'
+          trap { Write-Host "::error title=Publish failed::$($_.Exception.Message)"; exit 1 }
           ./packaging/Publish.ps1 -Version $v -Exclude libreoffice -Out artifacts/standard -Zip "artifacts/OrbitWheel-$v-win-x64.zip"
           ./packaging/Publish.ps1 -Version $v -Out artifacts/full -Zip "artifacts/OrbitWheel-$v-win-x64-full.zip"
           Get-FileHash artifacts/*.zip -Algorithm SHA256 |
