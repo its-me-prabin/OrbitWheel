@@ -29,16 +29,26 @@ $ToolsDir = (New-Item -ItemType Directory -Force $ToolsDir).FullName
 $work = Join-Path ([IO.Path]::GetTempPath()) ("orbitwheel-engines-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory $work | Out-Null
 
-# $tag: a named release instead of the repository's newest one.
-function Get-GitHubAsset([string]$repo, [string]$pattern, [string]$tag) {
+# $tag: a named release instead of the repository's newest one. Retries, because a project can be
+# replacing a release at that moment (FFmpeg-Builds recreates its rolling "latest" release daily).
+function Get-GitHubAsset([string]$repo, [string]$pattern, [string]$tag, [int]$tries = 3) {
     # In GitHub Actions, the job's token avoids the API's low anonymous rate limit (API calls only).
     $api = $headers.Clone()
     if ($env:GITHUB_TOKEN) { $api['Authorization'] = "Bearer $env:GITHUB_TOKEN" }
     $which = if ($tag) { "tags/$tag" } else { 'latest' }
-    $rel = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/$which" -Headers $api
-    $asset = $rel.assets | Where-Object name -match $pattern | Select-Object -First 1
-    if (-not $asset) { throw "No asset matching '$pattern' in $repo $($rel.tag_name)" }
-    [pscustomobject]@{ Url = $asset.browser_download_url; Name = $asset.name; Version = $rel.tag_name }
+    for ($i = 1; ; $i++) {
+        try {
+            $rel = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/$which" -Headers $api
+            $asset = $rel.assets | Where-Object name -match $pattern | Select-Object -First 1
+            if (-not $asset) { throw "No asset matching '$pattern' in $repo $($rel.tag_name)" }
+            return [pscustomobject]@{ Url = $asset.browser_download_url; Name = $asset.name; Version = $rel.tag_name }
+        }
+        catch {
+            if ($i -ge $tries) { throw }
+            Write-Host "  $repo ($which): $($_.Exception.Message); retrying in 30 s"
+            Start-Sleep -Seconds 30
+        }
+    }
 }
 
 function Save-Download([string]$url, [string]$name) {
@@ -88,7 +98,12 @@ try {
     if ('ffmpeg' -in $Only -and -not (Test-Present 'ffmpeg' 'bin\ffmpeg.exe')) {
         Write-Host 'FFmpeg (LGPL)'
         # The rolling "latest" release keeps stable file names; the newest release is a dated autobuild.
-        $a = Get-GitHubAsset 'BtbN/FFmpeg-Builds' 'ffmpeg-master-latest-win64-lgpl\.zip$' 'latest'
+        try { $a = Get-GitHubAsset 'BtbN/FFmpeg-Builds' 'ffmpeg-master-latest-win64-lgpl\.zip$' 'latest' }
+        catch {
+            # The same master build, from the newest dated release.
+            Write-Host "  rolling release unavailable ($($_.Exception.Message)); using the newest dated build"
+            $a = Get-GitHubAsset 'BtbN/FFmpeg-Builds' '^ffmpeg-N-\d+-g[0-9a-f]+-win64-lgpl\.zip$'
+        }
         $x = Expand-To (Save-Download $a.Url $a.Name) 'ffmpeg'
         $exe = Get-ChildItem $x -Recurse -Filter ffmpeg.exe | Select-Object -First 1
         Install-Folder $exe.Directory.Parent.FullName 'ffmpeg'
